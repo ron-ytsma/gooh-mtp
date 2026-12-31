@@ -40,9 +40,10 @@ func TestConfig(t *testing.T) {
 		"tcp: {}\nstorages: [{path: /a}]": "listen is empty",
 		"usb: {}\nstorages: [{path: a}]":  "does not start with",
 		"usb: {}\nstorages: [{pth: /a}]":  "pth",
-		"usb: {}\nstorages: [{path: /a, file_mode: 999}]": "not a mode",
-		"usb: {gadget: {}}\nstorages: [{path: /a}]":       "needs a vendor",
-		"usb: {}\nstorages: [{path: /a/x}, {path: /b/x}]": "two storages",
+		"usb: {}\nstorages: [{path: /a}]\non_change: [mpc, update]": "does not start with",
+		"usb: {}\nstorages: [{path: /a, file_mode: 999}]":           "not a mode",
+		"usb: {gadget: {}}\nstorages: [{path: /a}]":                 "needs a vendor",
+		"usb: {}\nstorages: [{path: /a/x}, {path: /b/x}]":           "two storages",
 	} {
 		if _, err := parse([]byte(wrong)); err == nil || !strings.Contains(err.Error(), says) {
 			t.Errorf("%q gives %v, not %q", wrong, err, says)

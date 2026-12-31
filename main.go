@@ -52,6 +52,9 @@ func run(c *config, storages []mtp.Storage, verbose bool) error {
 		return err
 	}
 	s.Verbose = verbose
+	if len(c.OnChange) > 0 {
+		s.Changed = after(quiet, c.OnChange)
+	}
 	failed := make(chan error, 2)
 	if c.TCP != nil {
 		n, err := net.Listen("tcp", c.TCP.Listen)

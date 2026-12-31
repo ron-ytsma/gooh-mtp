@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -129,10 +130,15 @@ func (p *pc) quiet() {
 }
 
 func start(t *testing.T, s ...mtp.Storage) (dial func() *pc) {
+	return startWith(t, nil, s...)
+}
+
+func startWith(t *testing.T, changed func(), s ...mtp.Storage) (dial func() *pc) {
 	server, err := mtp.NewServer(mtp.Device{Name: "test"}, s)
 	if err != nil {
 		t.Fatal(err)
 	}
+	server.Changed = changed
 	n, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -283,7 +289,8 @@ func TestGuards(t *testing.T) {
 func TestEvents(t *testing.T) {
 	d, s := disk(t)
 	os.Mkdir(d+"/sub", 0o755)
-	dial := start(t, s)
+	var changes atomic.Int32
+	dial := startWith(t, func() { changes.Add(1) }, s)
 	p := dial()
 	_, b := p.do(mtp.OK, mtp.OpGetObjectHandles, root, 0, root)
 	sub := list(b)[0]
@@ -300,6 +307,9 @@ func TestEvents(t *testing.T) {
 		t.Fatal("another object")
 	}
 	p.event(mtp.EventObjectAdded)
+	if changes.Load() != 0 {
+		t.Fatal("that was not the PC")
+	}
 	// a second PC is told what the first one does
 	q := dial()
 	p.do(mtp.OK, mtp.OpDeleteObject, sub)
@@ -307,6 +317,9 @@ func TestEvents(t *testing.T) {
 		t.Fatal("another object")
 	}
 	p.quiet()
+	if changes.Load() != 1 {
+		t.Fatal(changes.Load(), "changes by the PC, not 1")
+	}
 }
 
 func TestCancel(t *testing.T) {

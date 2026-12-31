@@ -56,6 +56,7 @@ type Server struct {
 	dev      Device
 	tree     *tree
 	Verbose  bool
+	Changed  func() // a PC changed something. Must not wait
 	mu       sync.Mutex
 	sessions map[*Session]bool
 }
@@ -91,6 +92,9 @@ func NewServer(d Device, storages []Storage) (*Server, error) {
 
 // tell sends an event to all PCs, except the one that made the change.
 func (s *Server) tell(from *Session, event uint16, handle uint32) {
+	if from != nil && s.Changed != nil {
+		s.Changed()
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for c := range s.sessions {

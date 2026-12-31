@@ -22,6 +22,10 @@ usb:
 # tcp:
 #   listen: 127.0.0.1:15740
 
+# A command to run when a PC has changed something, for example to let a player look for new songs.
+# It runs once, 2 seconds after the last change.
+# on_change: [/usr/bin/mpc, update]
+
 # What the PC shows.
 # device:
 #   name: my board           # left out: the host name

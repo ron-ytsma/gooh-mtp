@@ -38,6 +38,7 @@ type config struct {
 		Listen string `yaml:"listen"`
 	} `yaml:"tcp"`
 	Storages []storage `yaml:"storages"`
+	OnChange []string  `yaml:"on_change"`
 }
 
 type storage struct {
@@ -93,6 +94,9 @@ func parse(b []byte) (*config, error) {
 	}
 	if c.TCP != nil && c.TCP.Listen == "" {
 		return nil, fmt.Errorf("tcp: listen is empty")
+	}
+	if len(c.OnChange) > 0 && !filepath.IsAbs(c.OnChange[0]) {
+		return nil, fmt.Errorf("on_change: %q does not start with a /", c.OnChange[0])
 	}
 	host, _ := os.Hostname()
 	or := func(s *string, v string) {
