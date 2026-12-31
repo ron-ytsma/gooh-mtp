@@ -1,0 +1,42 @@
+# For Yocto 6.0 (wrynose). To use it, copy it to your own layer as
+# recipes-connectivity/gooh-mtp/gooh-mtp_<version>.bb, for example gooh-mtp_0.1.0.bb
+# The version in the file name is the tag that it builds, nothing else to fill in.
+SUMMARY = "Folders of the board on a PC, over the USB cable (MTP)"
+DESCRIPTION = "MTP responder over USB (FunctionFS) and TCP, one program and one yaml file"
+HOMEPAGE = "https://github.com/ron-ytsma/gooh-mtp"
+# the second one is the yaml library, it is inside the program
+LICENSE = "MIT & Apache-2.0"
+LIC_FILES_CHKSUM = "file://src/${GO_IMPORT}/LICENSE;md5=0488bd3396ce197eb9b1077508218038 \
+                    file://pkg/mod/go.yaml.in/yaml/v3@v3.0.6/LICENSE;md5=3c91c17266710e16afdbb2b6d15c761c \
+                    file://pkg/mod/go.yaml.in/yaml/v3@v3.0.6/NOTICE;md5=6964839e54f4fefcdae13f22b92d0fbb"
+
+GO_IMPORT = "github.com/ron-ytsma/gooh-mtp"
+
+# bleeding edge, then the SRC_URI with the tag has to go:
+#SRC_URI = "git://${GO_IMPORT}.git;branch=master;protocol=https;destsuffix=${GO_SRCURI_DESTSUFFIX}"
+#SRCREV = "${AUTOREV}"
+
+# a tag:
+SRC_URI = "git://${GO_IMPORT}.git;branch=master;tag=${PV};protocol=https;destsuffix=${GO_SRCURI_DESTSUFFIX}"
+
+# has to be the version in go.mod
+SRC_URI += "gomod://go.yaml.in/yaml/v3;version=v3.0.6;sha256sum=5ec6b154ced05b5fe8b15aef1287d647a70c9a53f43aa14e42d2bb5aee6cffac"
+
+# one file that needs no libraries
+export CGO_ENABLED = "0"
+GO_LINKSHARED = ""
+GO_EXTRA_LDFLAGS = "-X main.version=${PV}"
+
+inherit go-mod systemd
+
+# off: first say in /etc/gooh-mtp.yaml which folders the PC may see
+SYSTEMD_SERVICE:${PN} = "gooh-mtp.service"
+SYSTEMD_AUTO_ENABLE = "disable"
+
+do_install() {
+    install -D -m 0755 ${B}/${GO_BUILD_BINDIR}/gooh-mtp ${D}${bindir}/gooh-mtp
+    install -D -m 0644 ${S}/src/${GO_IMPORT}/examples/gooh-mtp.yaml ${D}${sysconfdir}/gooh-mtp.yaml
+    install -D -m 0644 ${S}/src/${GO_IMPORT}/examples/gooh-mtp.service ${D}${systemd_system_unitdir}/gooh-mtp.service
+}
+CONFFILES:${PN} = "${sysconfdir}/gooh-mtp.yaml"
+RRECOMMENDS:${PN} = "kernel-module-usb-f-fs kernel-module-libcomposite"

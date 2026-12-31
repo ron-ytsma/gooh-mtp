@@ -14,7 +14,8 @@ MTP (Media Transfer Protocol) has two sides. This is the device side, the "respo
     go install github.com/ron-ytsma/gooh-mtp@latest
     gooh-mtp -config gooh-mtp.yaml
 
-Or for a board: `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build`. `examples/` has all settings and a systemd service.
+Or for a board: `GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build`. `examples/` has all settings, a systemd service
+and a recipe for Yocto.
 
 ## USB
 
