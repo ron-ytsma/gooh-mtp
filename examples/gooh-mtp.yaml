@@ -1,0 +1,31 @@
+# Which folders the PC sees. Only name and path are needed, the rest shows what it is when left out.
+storages:
+  - name: Music
+    path: /srv/music
+    # owner: alice:audio     # of new files and folders. Left out: the user of this program
+    # file_mode: 0644
+    # dir_mode: 0755
+    # read_only: false
+    # hidden: false          # also show names that start with a dot
+
+# How the PC reaches us: usb, tcp or both.
+usb:
+  functionfs: /dev/ffs-mtp   # a mounted functionfs
+  # Is MTP all that is on the cable? Then let the program make the USB device, and mount functionfs.
+  # Leave it out when something else makes the device, with sound or network next to MTP.
+  gadget:
+    vendor: 0x1d6b
+    product: 0x0100
+    # controller: fc000000.usb   # of /sys/class/udc. Left out: the first
+
+# PTP/IP. There is no password in it: only for a network that you trust.
+# tcp:
+#   listen: 127.0.0.1:15740
+
+# What the PC shows.
+# device:
+#   name: my board           # left out: the host name
+#   manufacturer: me
+#   model: my board
+#   version: "1.0"
+#   serial: "..."            # left out: made of /etc/machine-id

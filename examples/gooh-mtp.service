@@ -1,0 +1,11 @@
+[Unit]
+Description=Files for a PC on the USB cable (MTP)
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/gooh-mtp -config /etc/gooh-mtp.yaml
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
